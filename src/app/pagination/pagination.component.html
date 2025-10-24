@@ -1,0 +1,49 @@
+<!-- component -->
+<nav *ngIf="totalPages > 0" aria-label="Pagination">
+  <ul class="flex justify-center">
+    <!-- Previous Button -->
+    <li>
+      <a
+        class="mx-1 flex h-9 w-9 items-center justify-center rounded-full border border-blue-gray-100 bg-transparent p-0 text-sm text-blue-gray-500 transition duration-150 ease-in-out hover:bg-light-300"
+        [class.cursor-not-allowed]="first"
+        [class.opacity-50]="first"
+        (click)="previousPage()"
+        aria-label="Previous"
+      >
+        <span class="material-icons text-sm">keyboard_arrow_left</span>
+      </a>
+    </li>
+
+    <!-- Page Numbers -->
+    <li *ngFor="let page of pages">
+      <a
+        class="mx-1 flex h-9 w-9 items-center justify-center rounded-full p-0 text-sm transition duration-150 ease-in-out"
+        [class.bg-indigo-500]="page - 1 === pageNumber"
+        [class.text-white]="page - 1 === pageNumber"
+        [class.shadow-md]="page - 1 === pageNumber"
+        [class.border]="page - 1 !== pageNumber"
+        [class.border-blue-gray-100]="page - 1 !== pageNumber"
+        [class.bg-transparent]="page - 1 !== pageNumber"
+        [class.text-blue-gray-500]="page - 1 !== pageNumber"
+        [class.hover:bg-light-300]="page - 1 !== pageNumber"
+        (click)="goToPage(page - 1)"
+        href="javascript:void(0)"
+      >
+        {{ page }}
+      </a>
+    </li>
+
+    <!-- Next Button -->
+    <li>
+      <a
+        class="mx-1 flex h-9 w-9 items-center justify-center rounded-full border border-blue-gray-100 bg-transparent p-0 text-sm text-blue-gray-500 transition duration-150 ease-in-out hover:bg-light-300"
+        [class.cursor-not-allowed]="last"
+        [class.opacity-50]="last"
+        (click)="nextPage()"
+        aria-label="Next"
+      >
+        <span class="material-icons text-sm">keyboard_arrow_right</span>
+      </a>
+    </li>
+  </ul>
+</nav>

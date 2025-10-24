@@ -1,12 +1,35 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, HostListener } from '@angular/core';
+import { RouterModule, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterModule],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  styleUrls: ['./app.component.css'],
+  standalone: true,
 })
 export class AppComponent {
-  title = 'notes-fe';
+  showMobileNav = false;
+  showHamburger = false;
+
+  @HostListener('window:resize', [])
+  onResize() {
+    this.adjustNavbar();
+  }
+
+  ngOnInit() {
+    this.adjustNavbar();
+  }
+
+  adjustNavbar() {
+    const screenWidth = window.innerWidth;
+    this.showHamburger = screenWidth < 541;
+    if (screenWidth >= 541) {
+      this.showMobileNav = false;
+    }
+  }
+
+  toggleMobileNav() {
+    this.showMobileNav = !this.showMobileNav;
+  }
 }
