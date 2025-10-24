@@ -1,0 +1,199 @@
+<div class="max-w-3xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-md">
+  <h2 class="text-2xl font-bold mb-6 text-center">Create Note</h2>
+  <div *ngIf="isLoading" class="text-center py-4">
+    <span class="material-icons animate-spin">refresh</span> Loading...
+  </div>
+  <div *ngIf="errorMessage" class="text-center py-4 text-red-600">
+    {{ errorMessage }}
+  </div>
+  <div *ngIf="!isLoading && !errorMessage">
+    <form (ngSubmit)="onSubmit()">
+      <!-- Title -->
+      <div class="mb-4">
+        <label for="title" class="block text-sm font-medium text-gray-700"
+          >Title</label
+        >
+        <input
+          id="title"
+          type="text"
+          [(ngModel)]="note.title"
+          name="title"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          required
+        />
+      </div>
+
+      <!-- Tags -->
+      <div class="mb-4">
+        <label for="tags" class="block text-sm font-medium text-gray-700"
+          >Tags (comma-separated)</label
+        >
+        <input
+          id="tags"
+          type="text"
+          [(ngModel)]="tagInput"
+          (ngModelChange)="updateTags()"
+          name="tags"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        />
+      </div>
+
+      <!-- Tiptap Editor -->
+      <div class="mb-4">
+        <label for="content" class="block text-sm font-medium text-gray-700"
+          >Content</label
+        >
+        <div class="border border-gray-300 rounded-md shadow-sm">
+          <!-- Toolbar -->
+          <div
+            class="flex flex-wrap gap-2 p-2 bg-gray-100 border-b border-gray-200"
+          >
+            <button
+              type="button"
+              (click)="toggleBold()"
+              class="px-2 py-1 bg-white rounded hover:bg-gray-200"
+              [ngClass]="{ 'bg-gray-200': editor?.isActive('bold') }"
+              title="Bold"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 4h6a4 4 0 013.5 2 4 4 0 01-1.5 4 4 4 0 013.5 4H6V4z"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="toggleItalic()"
+              class="px-2 py-1 bg-white rounded hover:bg-gray-200"
+              [ngClass]="{ 'bg-gray-200': editor?.isActive('italic') }"
+              title="Italic"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4l-6 16m6-16l6 16"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="toggleHeading(1)"
+              class="px-2 py-1 bg-white rounded hover:bg-gray-200"
+              [ngClass]="{
+                'bg-gray-200': editor?.isActive('heading', { level: 1 })
+              }"
+              title="Heading 1"
+            >
+              <span class="font-bold">H1</span>
+            </button>
+            <button
+              type="button"
+              (click)="toggleHeading(2)"
+              class="px-2 py-1 bg-white rounded hover:bg-gray-200"
+              [ngClass]="{
+                'bg-gray-200': editor?.isActive('heading', { level: 2 })
+              }"
+              title="Heading 2"
+            >
+              <span class="font-bold">H2</span>
+            </button>
+            <button
+              type="button"
+              (click)="toggleBulletList()"
+              class="px-2 py-1 bg-white rounded hover:bg-gray-200"
+              [ngClass]="{ 'bg-gray-200': editor?.isActive('bulletList') }"
+              title="Bullet List"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5h12M5 7h.01M9 11h12M5 13h.01M9 17h12M5 19h.01"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="toggleCodeBlock()"
+              class="px-2 py-1 bg-white rounded hover:bg-gray-200"
+              [ngClass]="{ 'bg-gray-200': editor?.isActive('codeBlock') }"
+              title="Code Block"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="clearContent()"
+              class="px-2 py-1 bg-white rounded hover:bg-gray-200"
+              title="Clear Content"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+          <!-- Editor -->
+          <div
+            class="tiptap-editor p-4 prose prose-sm max-w-none min-h-[200px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      >
+        Create Note
+      </button>
+    </form>
+  </div>
+</div>
